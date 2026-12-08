@@ -278,8 +278,7 @@ dependencies = [
 [[package]]
 name = "criterion"
 version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "950046b2aa2492f9a536f5f4f9a3de7b9e2476e575e05bd6c333371add4d98f3"
+source = "git+https://github.com/SatoshiAndKin/criterion.rs.git?rev=a7d53139cb11a50bce439b0d61e76ccd6fb914c7#a7d53139cb11a50bce439b0d61e76ccd6fb914c7"
 dependencies = [
  "alloca",
  "anes",
@@ -295,7 +294,7 @@ dependencies = [
  "rayon",
  "regex",
  "serde",
- "serde_json",
+ "sonic-rs",
  "tinytemplate",
  "walkdir",
 ]
@@ -303,8 +302,7 @@ dependencies = [
 [[package]]
 name = "criterion-plot"
 version = "0.8.2"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d8d80a2f4f5b554395e47b5d8305bc3d27813bacb73493eb1001e8f76dae29ea"
+source = "git+https://github.com/SatoshiAndKin/criterion.rs.git?rev=a7d53139cb11a50bce439b0d61e76ccd6fb914c7#a7d53139cb11a50bce439b0d61e76ccd6fb914c7"
 dependencies = [
  "cast",
  "itertools",
@@ -992,19 +990,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "serde_json"
-version = "1.0.149"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "83fc039473c5595ace860d8c4fafa220ff474b3fc6bfdb4293327f1a37e94d86"
-dependencies = [
- "itoa",
- "memchr",
- "serde",
- "serde_core",
- "zmij",
-]
-
-[[package]]
 name = "shlex"
 version = "1.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1187,11 +1172,10 @@ dependencies = [
 [[package]]
 name = "tinytemplate"
 version = "1.2.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "be4d6b5f19ff7664e8c98d03e2139cb510db9b0a60b55f8e8709b689d939b6bc"
+source = "git+https://github.com/SatoshiAndKin/TinyTemplate.git?rev=ce399e3a00ae5d1ad071de8e62b9cb90fbfa5316#ce399e3a00ae5d1ad071de8e62b9cb90fbfa5316"
 dependencies = [
  "serde",
- "serde_json",
+ "sonic-rs",
 ]
 
 [[package]]

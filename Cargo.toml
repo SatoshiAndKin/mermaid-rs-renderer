@@ -62,7 +62,7 @@ lto = true
 codegen-units = 1
 
 [dev-dependencies]
-criterion = "0.8"
+criterion = { git = "https://github.com/SatoshiAndKin/criterion.rs.git", rev = "a7d53139cb11a50bce439b0d61e76ccd6fb914c7" }
 
 [[bench]]
 name = "renderer"
