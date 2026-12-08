@@ -566,7 +566,7 @@ fn main() -> anyhow::Result<()> {
     let failures = threshold_failures(&totals, &options);
     if options.json {
         let report = report(&options.root, &totals, &failures);
-        println!("{}", serde_json::to_string_pretty(&report)?);
+        println!("{}", sonic_rs::to_string_pretty(&report)?);
     } else {
         print_text_report(&totals, &failures);
     }
@@ -657,7 +657,7 @@ mod tests {
             ..Totals::default()
         };
         let failures = vec!["hard_violations 1 > 0".to_string()];
-        let json = serde_json::to_string(&report("fixtures", &totals, &failures))
+        let json = sonic_rs::to_string(&report("fixtures", &totals, &failures))
             .expect("serialize report");
 
         assert!(json.contains("\"root\":\"fixtures\""));
