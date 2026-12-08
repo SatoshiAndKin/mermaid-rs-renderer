@@ -52,7 +52,7 @@ static ARROW_TOKEN_RE: Lazy<Regex> = Lazy::new(|| {
 #[derive(Debug, Default)]
 pub struct ParseOutput {
     pub graph: Graph,
-    pub init_config: Option<serde_json::Value>,
+    pub init_config: Option<sonic_rs::Value>,
 }
 
 pub fn parse_mermaid(input: &str) -> Result<ParseOutput> {
@@ -232,13 +232,13 @@ fn starts_with_c4_header(line: &str) -> bool {
     .any(|keyword| starts_with_diagram_header(line, keyword))
 }
 
-fn parse_init_directive(trimmed_line: &str) -> Result<Option<serde_json::Value>> {
+fn parse_init_directive(trimmed_line: &str) -> Result<Option<sonic_rs::Value>> {
     if let Some(caps) = INIT_RE.captures(trimmed_line) {
         if let Some(json_str) = caps.get(1).map(|m| m.as_str()) {
-            if let Ok(value) = serde_json::from_str::<serde_json::Value>(json_str) {
+            if let Ok(value) = sonic_rs::from_str::<sonic_rs::Value>(json_str) {
                 return Ok(Some(value));
             }
-            if let Ok(value) = json5::from_str::<serde_json::Value>(json_str) {
+            if let Ok(value) = json5::from_str::<sonic_rs::Value>(json_str) {
                 return Ok(Some(value));
             }
             bail!("invalid Mermaid init directive: could not parse JSON/JSON5 config");
@@ -265,8 +265,8 @@ fn has_missing_flowchart_edge_endpoint(line: &str) -> bool {
         .any(|m| trimmed[..m.start()].trim().is_empty() || trimmed[m.end()..].trim().is_empty())
 }
 
-fn preprocess_input(input: &str) -> Result<(Vec<String>, Option<serde_json::Value>)> {
-    let mut init_config: Option<serde_json::Value> = None;
+fn preprocess_input(input: &str) -> Result<(Vec<String>, Option<sonic_rs::Value>)> {
+    let mut init_config: Option<sonic_rs::Value> = None;
     let mut lines = Vec::new();
     let mut in_frontmatter = false;
 
@@ -299,8 +299,8 @@ fn preprocess_input(input: &str) -> Result<(Vec<String>, Option<serde_json::Valu
     Ok((lines, init_config))
 }
 
-fn preprocess_input_keep_indent(input: &str) -> Result<(Vec<String>, Option<serde_json::Value>)> {
-    let mut init_config: Option<serde_json::Value> = None;
+fn preprocess_input_keep_indent(input: &str) -> Result<(Vec<String>, Option<sonic_rs::Value>)> {
+    let mut init_config: Option<sonic_rs::Value> = None;
     let mut lines = Vec::new();
     let mut in_frontmatter = false;
 

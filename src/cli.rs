@@ -1,3 +1,4 @@
+use sonic_rs::{JsonContainerTrait as _, JsonValueTrait as _};
 use crate::config::{Config, load_config_with_theme};
 use crate::layout::compute_layout_with_metrics;
 use crate::layout_dump::write_layout_dump;
@@ -119,24 +120,19 @@ fn parse_aspect_ratio_value(raw: &str) -> Result<f32, String> {
     Ok(ratio)
 }
 
-fn parse_aspect_ratio_json(value: &serde_json::Value) -> Option<f32> {
-    match value {
-        serde_json::Value::Number(num) => num
-            .as_f64()
-            .map(|val| val as f32)
-            .filter(|ratio| ratio.is_finite() && *ratio > 0.0),
-        serde_json::Value::String(text) => parse_aspect_ratio_value(text).ok(),
-        serde_json::Value::Object(map) => {
-            let width = map.get("width").and_then(|v| v.as_f64())? as f32;
-            let height = map.get("height").and_then(|v| v.as_f64())? as f32;
-            if width.is_finite() && height.is_finite() && width > 0.0 && height > 0.0 {
-                Some(width / height)
-            } else {
-                None
-            }
-        }
-        _ => None,
+fn parse_aspect_ratio_json(value: &sonic_rs::Value) -> Option<f32> {
+    if let Some(number) = value.as_f64() {
+        let ratio = number as f32;
+        return (ratio.is_finite() && ratio > 0.0).then_some(ratio);
     }
+    if let Some(text) = value.as_str() {
+        return parse_aspect_ratio_value(text).ok();
+    }
+    let map = value.as_object()?;
+    let width = map.get(&"width")?.as_f64()? as f32;
+    let height = map.get(&"height")?.as_f64()? as f32;
+    (width.is_finite() && height.is_finite() && width > 0.0 && height > 0.0)
+        .then_some(width / height)
 }
 
 /// Fallback dimensions used when only one of --width/--height is given and
@@ -211,7 +207,7 @@ pub fn run() -> Result<()> {
 
         let dimensions = measure_svg_dimensions(&layout, &config.layout, explicit_dimensions);
         if args.size {
-            println!("{}", serde_json::to_string_pretty(&dimensions)?);
+            println!("{}", sonic_rs::to_string_pretty(&dimensions)?);
             return Ok(());
         }
 
@@ -239,7 +235,7 @@ pub fn run() -> Result<()> {
 
         if args.timing {
             let total_us = parse_us + layout_us + render_us;
-            let payload = serde_json::json!({
+            let payload = sonic_rs::json!({
                 "parse_us": parse_us,
                 "layout_us": layout_us,
                 "render_us": render_us,
@@ -268,12 +264,12 @@ pub fn run() -> Result<()> {
             let (layout, _) =
                 compute_layout_with_metrics(&parsed.graph, &config.theme, &config.layout);
             let dimensions = measure_svg_dimensions(&layout, &config.layout, explicit_dimensions);
-            sizes.push(serde_json::json!({
+            sizes.push(sonic_rs::json!({
                 "index": idx,
                 "dimensions": dimensions,
             }));
         }
-        println!("{}", serde_json::to_string_pretty(&sizes)?);
+        println!("{}", sonic_rs::to_string_pretty(&sizes)?);
         return Ok(());
     }
 
@@ -461,7 +457,7 @@ fn resolve_layout_outputs(output: Option<&Path>, count: usize) -> Result<Vec<Pat
 #[allow(clippy::items_after_test_module)]
 mod tests {
     use super::*;
-    use serde_json::json;
+    use sonic_rs::json;
 
     #[test]
     fn extracts_mermaid_blocks() {
@@ -561,7 +557,7 @@ sequenceDiagram
     }
 }
 
-fn merge_init_config(mut config: Config, init: serde_json::Value) -> Config {
+fn merge_init_config(mut config: Config, init: sonic_rs::Value) -> Config {
     if let Some(theme_name) = init.get("theme").and_then(|v| v.as_str())
         && let Some(theme) = crate::theme::Theme::from_name(theme_name)
     {
@@ -1134,47 +1130,24 @@ fn merge_init_config(mut config: Config, init: serde_json::Value) -> Config {
         }
     }
     if let Some(c4) = init.get("c4").and_then(|v| v.as_object()) {
-        let get_f32 =
-            |map: &serde_json::Map<String, serde_json::Value>, key: &str| -> Option<f32> {
-                map.get(key).and_then(|val| match val {
-                    serde_json::Value::Number(num) => num.as_f64().map(|v| v as f32),
-                    serde_json::Value::String(text) => text.trim().parse::<f32>().ok(),
-                    _ => None,
-                })
-            };
-        let get_usize =
-            |map: &serde_json::Map<String, serde_json::Value>, key: &str| -> Option<usize> {
-                map.get(key).and_then(|val| match val {
-                    serde_json::Value::Number(num) => num.as_u64().map(|v| v as usize),
-                    serde_json::Value::String(text) => text.trim().parse::<usize>().ok(),
-                    _ => None,
-                })
-            };
-        let get_bool = |map: &serde_json::Map<String, serde_json::Value>,
-                        key: &str|
-         -> Option<bool> { map.get(key).and_then(|val| val.as_bool()) };
-        let get_string =
-            |map: &serde_json::Map<String, serde_json::Value>, key: &str| -> Option<String> {
-                map.get(key)
-                    .and_then(|val| val.as_str())
-                    .map(|val| val.to_string())
-            };
-        let get_num_or_string_f32 =
-            |map: &serde_json::Map<String, serde_json::Value>, key: &str| -> Option<f32> {
-                map.get(key).and_then(|val| match val {
-                    serde_json::Value::Number(num) => num.as_f64().map(|v| v as f32),
-                    serde_json::Value::String(text) => text.trim().parse::<f32>().ok(),
-                    _ => None,
-                })
-            };
-        let get_num_or_string_string =
-            |map: &serde_json::Map<String, serde_json::Value>, key: &str| -> Option<String> {
-                map.get(key).and_then(|val| match val {
-                    serde_json::Value::String(text) => Some(text.to_string()),
-                    serde_json::Value::Number(num) => num.as_f64().map(|v| v.to_string()),
-                    _ => None,
-                })
-            };
+        let get_f32 = |map: &sonic_rs::Object, key: &str| {
+            let value = map.get(&key)?;
+            value.as_f64().map(|v| v as f32)
+                .or_else(|| value.as_str()?.trim().parse().ok())
+        };
+        let get_usize = |map: &sonic_rs::Object, key: &str| {
+            let value = map.get(&key)?;
+            value.as_u64().map(|v| v as usize)
+                .or_else(|| value.as_str()?.trim().parse().ok())
+        };
+        let get_bool = |map: &sonic_rs::Object, key: &str| map.get(&key)?.as_bool();
+        let get_string = |map: &sonic_rs::Object, key: &str| map.get(&key)?.as_str().map(str::to_owned);
+        let get_num_or_string_f32 = get_f32;
+        let get_num_or_string_string = |map: &sonic_rs::Object, key: &str| {
+            let value = map.get(&key)?;
+            value.as_str().map(str::to_owned)
+                .or_else(|| value.as_f64().map(|v| v.to_string()))
+        };
 
         if let Some(val) = get_bool(c4, "useMaxWidth") {
             config.layout.c4.use_max_width = val;
@@ -1577,7 +1550,7 @@ fn merge_init_config(mut config: Config, init: serde_json::Value) -> Config {
         }
     }
     if let Some(mindmap) = init.get("mindmap").and_then(|v| v.as_object())
-        && let Some(val) = mindmap.get("layoutAlgorithm").and_then(|v| v.as_str())
+        && let Some(val) = mindmap.get(&"layoutAlgorithm").and_then(|v| v.as_str())
     {
         config.layout.mindmap.layout_algorithm = val.to_string();
     }

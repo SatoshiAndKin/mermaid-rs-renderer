@@ -1523,7 +1523,7 @@ pub fn load_config_with_theme(
     };
 
     let contents = std::fs::read_to_string(path)?;
-    let parsed: ConfigFile = serde_json::from_str(&contents)?;
+    let parsed: ConfigFile = sonic_rs::from_str(&contents)?;
 
     if let Some(theme_name) = parsed.theme.as_deref()
         && let Some(theme) = Theme::from_name(theme_name)
@@ -2843,7 +2843,7 @@ mod tests {
 
     #[test]
     fn mindmap_config_accepts_documented_snake_case_keys() {
-        let parsed: ConfigFile = serde_json::from_str(
+        let parsed: ConfigFile = sonic_rs::from_str(
             r##"{
                 "mindmap": {
                     "default_corner_radius": 0,
@@ -2880,7 +2880,7 @@ mod tests {
 
     #[test]
     fn mindmap_config_accepts_camel_case_edge_color() {
-        let parsed: ConfigFile = serde_json::from_str(r##"{"mindmap":{"edgeColor":"#ff0000"}}"##)
+        let parsed: ConfigFile = sonic_rs::from_str(r##"{"mindmap":{"edgeColor":"#ff0000"}}"##)
             .expect("camelCase mindmap edgeColor should parse");
         let mindmap = parsed.mindmap.expect("mindmap config");
         assert_eq!(mindmap.edge_color, Some("#ff0000".to_string()));
@@ -2888,7 +2888,7 @@ mod tests {
 
     #[test]
     fn timeline_config_accepts_default_direction() {
-        let parsed: ConfigFile = serde_json::from_str(r#"{"timeline":{"defaultDirection":"TD"}}"#)
+        let parsed: ConfigFile = sonic_rs::from_str(r#"{"timeline":{"defaultDirection":"TD"}}"#)
             .expect("timeline config should parse");
         let timeline = parsed.timeline.expect("timeline config");
 
@@ -2898,7 +2898,7 @@ mod tests {
     #[test]
     fn fast_text_metrics_parses_from_camel_case() {
         let parsed: ConfigFile =
-            serde_json::from_str(r##"{"fastTextMetrics": true}"##).expect("should parse");
+            sonic_rs::from_str(r##"{"fastTextMetrics": true}"##).expect("should parse");
         assert_eq!(parsed.fast_text_metrics, Some(true));
     }
 

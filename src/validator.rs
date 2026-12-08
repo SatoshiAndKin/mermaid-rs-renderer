@@ -110,7 +110,7 @@ fn check_init_directive(lines: &[&str]) -> Result<(), ParseError> {
         }
         // Body should parse as JSON (mmdr's regex uses json5,
         // so we prefer json5 here too for consistency).
-        if let Err(e) = json5::from_str::<serde_json::Value>(body) {
+        if let Err(e) = json5::from_str::<sonic_rs::Value>(body) {
             return Err(ParseError::InvalidDirective {
                 line: line_no,
                 col,

@@ -48,7 +48,7 @@ anyhow = "1.0"
 clap = { version = "4.6.1", features = ["derive"], optional = true }
 regex = "1.12"
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+sonic-rs = "=0.5.12"
 json5 = "1.3"
 thiserror = "2.0"
 once_cell = "1.21.4"

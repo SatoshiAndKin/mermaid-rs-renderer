@@ -154,6 +154,6 @@ pub fn write_layout_dump(path: &Path, layout: &Layout, graph: &Graph) -> anyhow:
     let file = File::create(path)?;
     let writer = BufWriter::new(file);
     let dump = LayoutDump::from_layout(layout, graph);
-    serde_json::to_writer_pretty(writer, &dump)?;
+    sonic_rs::to_writer_pretty(sonic_rs::writer::BufferedWriter::new(writer), &dump)?;
     Ok(())
 }
