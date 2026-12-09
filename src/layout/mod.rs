@@ -13,6 +13,8 @@ pub(crate) mod label_placement;
 mod mindmap;
 mod pie;
 mod quadrant;
+
+pub(crate) const POINT_LABEL_OFFSET: f32 = 15.0;
 pub(crate) mod radar;
 mod ranking;
 mod routing;

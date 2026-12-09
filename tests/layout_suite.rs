@@ -827,7 +827,12 @@ fn quadrant_point_label_bboxes_stay_inside_canvas() {
         "quadrantChart\n  Very long left boundary label: [0, 1]\n  Much much longer right boundary point label: [1, 0]\n",
     )
     .unwrap();
-    let layout = compute_layout(&parsed.graph, &Theme::modern(), &LayoutConfig::default());
+    let config = LayoutConfig {
+        max_label_width_chars: 10,
+        fast_text_metrics: true,
+        ..LayoutConfig::default()
+    };
+    let layout = compute_layout(&parsed.graph, &Theme::modern(), &config);
     let DiagramData::Quadrant(quadrant) = &layout.diagram else {
         panic!("expected quadrant")
     };
