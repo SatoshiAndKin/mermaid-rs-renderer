@@ -4,6 +4,8 @@ use crate::config::LayoutConfig;
 use crate::ir::Graph;
 use crate::theme::Theme;
 
+use super::POINT_LABEL_OFFSET;
+
 use super::text::measure_label;
 use super::{DiagramData, Layout, QuadrantLayout, QuadrantPointLayout, TextBlock};
 
@@ -95,7 +97,7 @@ pub(super) fn compute_quadrant_layout(
         .unwrap_or(padding);
 
     let base_grid_x = y_axis_width + padding;
-    let grid_y = title_height + padding;
+    let base_grid_y = title_height + padding;
 
     // Measure points before fixing the canvas bounds. QuadrantPointLayout has a
     // single anchor shared by the marker and its label, so reserve any label
@@ -128,6 +130,20 @@ pub(super) fn compute_quadrant_layout(
         })
         .fold(0.0, f32::max);
 
+    let base_height = base_grid_y + grid_size + x_axis_height + padding;
+    let (top_overflow, bottom_overflow) =
+        measured_points
+            .iter()
+            .fold((0.0_f32, 0.0_f32), |(top, bottom), (_, y, label, _)| {
+                let anchor = base_grid_y + (1.0 - y) * grid_size;
+                let half_height = label.height / 2.0;
+                (
+                    top.max(half_height - anchor),
+                    bottom.max(anchor + POINT_LABEL_OFFSET + half_height - base_height),
+                )
+            });
+    let grid_y = base_grid_y + top_overflow;
+
     let points: Vec<QuadrantPointLayout> = measured_points
         .into_iter()
         .map(|(x, y, label, color)| QuadrantPointLayout {
@@ -139,7 +155,7 @@ pub(super) fn compute_quadrant_layout(
         .collect();
 
     let width = base_width + left_overflow + right_overflow;
-    let height = grid_y + grid_size + x_axis_height + padding;
+    let height = base_height + top_overflow + bottom_overflow;
 
     Layout {
         kind: graph.kind,
